@@ -6,15 +6,17 @@
 [![runtime deps](https://img.shields.io/badge/runtime%20deps-0-2ea44f)](package.json)
 [![license](https://img.shields.io/github/license/hamzahamidi/publish-to-chrome-web-store)](LICENSE)
 
-Publish a Chrome extension from GitHub Actions through the Chrome Web Store API v2 with a short-lived token, so no publishing secret needs to be stored.
+Publish Chrome extension updates from GitHub Actions with Chrome Web Store API v2. Use GitHub OIDC for short-lived access tokens with no long-lived publishing credential stored in GitHub.
 
-- **No stored publishing secret.** In the recommended setup, GitHub's OIDC token becomes a 30-minute Google access token through Workload Identity Federation, and nothing that can publish your extension sits in repository secrets.
-- **Safe to re-run.** The action reads the store status first. A version already published or in review is skipped, and one the store would refuse stops the run before anything is uploaded.
-- **API v2 only.** Google supports the old v1.1 API only until 15 October 2026.
-- **Auditable.** About 900 lines of TypeScript with no runtime dependencies and no build step, sending credentials only to two Google hosts.
-- **More when you need it.** Signed CRX uploads, partial rollouts, dry runs, and the OAuth refresh token setup other actions use.
+- **Moving off v1.1?** Follow the [API v2 migration guide](https://hamidihamza.com/notes/migrate-chrome-web-store-api-v2-github-actions/). You can keep your existing OAuth credentials for the migration. See [Google's deprecation schedule](https://developer.chrome.com/docs/webstore/api/migration#deprecation_timeline).
+- **Removing a stored publishing credential?** Follow the [OIDC setup](#setting-up-workload-identity-federation), then copy the [build and publish workflow](#with-workload-identity-federation-recommended). The example requests a 30-minute token.
+- **Inspect a real release.** See the [Yoke workflow](https://github.com/hamzahamidi/yoke/blob/d01ee933811ef13496232e015fd4f9174a577f07/.github/workflows/publish-npm.yml) and its [Chrome Web Store job](https://github.com/hamzahamidi/yoke/actions/runs/49445134319/job/152209536627).
+
+The action checks the store before uploading, skips versions already published or in review, and runs without runtime dependencies. It supports signed CRX uploads, partial rollouts and dry runs.
 
 ## Quick start
+
+Start with an existing Chrome Web Store item, a Google Cloud project with the Chrome Web Store API enabled, the publisher ID and extension ID, and a ZIP with `manifest.json` at its root. See [the full prerequisite checklist](#before-you-start).
 
 After the [one-time setup](#setting-up-workload-identity-federation) in Google Cloud and the repository settings, add this job to a workflow that runs when you push a release tag:
 
@@ -50,7 +52,7 @@ publish:
         zip: extension.zip
 ```
 
-The ZIP comes from a `build` job without `id-token: write`, shown in full under [Usage](#with-workload-identity-federation-recommended). Add `dry-run: true` to the last step for a first run that uploads nothing.
+The ZIP comes from a `build` job without `id-token: write`, shown in full under [Usage](#with-workload-identity-federation-recommended). Add `dry-run: true` to the last step to validate the package and read the store state before attempting an upload. A successful dry run verifies read access. The first upload verifies write access.
 
 ## Why this action
 
@@ -242,7 +244,7 @@ A service account key also works. Grant the service account `roles/iam.serviceAc
 
 ### Moving from PlasmoHQ/bpp
 
-`PlasmoHQ/bpp` publishes to Chrome through API v1.1 ([source](https://github.com/PlasmoHQ/bpp/blob/c15984c0a74f452851c605cab46f34d9fd6cb158/index.js#L71)), which Google supports only until 15 October 2026. Firefox and Edge can stay on bpp:
+[Browser Platform Publisher v3.8.0](https://github.com/PlasmoHQ/bpp/blob/v3.8.0/index.js#L71) uses API v1.1 for Chrome. Firefox and Edge can stay on bpp:
 
 1. Remove Chrome from the keys passed to bpp. bpp also takes a Chrome package from a `zip` or `file` path inside the keys, or from a shared `zip` or `artifact` input, so dropping `chrome-file` alone is not enough.
 2. Pass the Chrome OAuth client ID, client secret and refresh token from the keys to this action. Both APIs use the `chromewebstore` scope, so the existing refresh token works.
@@ -262,7 +264,7 @@ A service account key also works. Grant the service account `roles/iam.serviceAc
           others=$(jq -c 'del(.chrome)' <<< "$BPP_KEYS")
           echo "::add-mask::$others"
           echo "others=$others" >> "$GITHUB_OUTPUT"
-      - uses: PlasmoHQ/bpp@v3
+      - uses: PlasmoHQ/bpp@v3.8.0
         with:
           keys: ${{ steps.keys.outputs.others }}
           firefox-file: firefox.zip
@@ -342,7 +344,7 @@ Checked on 26 September 2026 from each repository's `action.yml`, `package.json`
 | [mnao305/chrome-extension-upload](https://github.com/mnao305/chrome-extension-upload) | v2 | OAuth refresh token | No: every upload is labeled as a ZIP | 3 | A bundled `dist/index.js` |
 | [wdzeng/chrome-extension](https://github.com/wdzeng/chrome-extension) | v2 | OAuth refresh token | No | 3 | A bundled `index.cjs` |
 | [cssnr/webstore-publish-action](https://github.com/cssnr/webstore-publish-action) | v2 | Bearer token, or a service account key | No | 5 | A bundled `dist/index.js` |
-| [PlasmoHQ/bpp](https://github.com/PlasmoHQ/bpp) | v1.1, which stops on 15 October 2026 | OAuth refresh token | No | None, bundled | `index.js`, declared for Node 20 |
+| [PlasmoHQ/bpp](https://github.com/PlasmoHQ/bpp) | v1.1 | OAuth refresh token | No | None, bundled | `index.js`, declared for Node 20 |
 
 ## Setting up Workload Identity Federation
 
