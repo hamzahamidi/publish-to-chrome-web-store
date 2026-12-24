@@ -33,8 +33,7 @@ This workflow is intended for stable releases. Prereleases need a reviewed
 workflow configuration change first.
 
 The [Marketplace page](https://github.com/marketplace/actions/publish-to-chrome-web-store)
-shows the README of the latest release, so a README change reaches it only with a
-release.
+shows the README on `main`, so a README change needs no release.
 
 A release made with `GITHUB_TOKEN` does not start other workflows. The CI workflow
 therefore starts the docs site build itself after Release Please publishes.
