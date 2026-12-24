@@ -1,22 +1,29 @@
 # Publish to Chrome Web Store
 
-Publish Chrome extension updates from GitHub Actions with Chrome Web Store API v2.
+Publish updates to an existing Chrome extension from GitHub Actions, with Chrome Web Store API v2.
 
 ### [Documentation website](https://hamidihamza.com/extension-publishing/chrome/)
-
-Start here: [set up Google Cloud once](https://hamidihamza.com/extension-publishing/chrome/oidc-setup/), then [copy the release workflow](https://hamidihamza.com/extension-publishing/chrome/publish/#with-workload-identity-federation-recommended).
 
 [![CI](https://github.com/hamzahamidi/publish-to-chrome-web-store/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hamzahamidi/publish-to-chrome-web-store/actions/workflows/ci.yml)
 [![GitHub Marketplace](https://img.shields.io/github/v/release/hamzahamidi/publish-to-chrome-web-store?label=Marketplace&logo=github)](https://github.com/marketplace/actions/publish-to-chrome-web-store)
 [![license](https://img.shields.io/github/license/hamzahamidi/publish-to-chrome-web-store)](LICENSE)
 
 - **No stored publishing secret.** The recommended setup uses GitHub OIDC to get a 30-minute Google token.
-- **Reads the store first.** A re-run skips the upload when the version is already published or in review.
-- **No runtime dependencies.** Signed CRX uploads, partial rollouts and dry runs are built in.
+- **Skips finished work.** A re-run does not upload a version that is already published or in review.
+- **More than uploads.** It also handles partial rollouts, signed CRX files, drafts and dry runs.
+
+Publishing to Firefox or Edge too? See [which action to use](#related-actions).
 
 ## Quick start
 
-The extension must already exist in the Developer Dashboard. Do the [one-time setup](https://hamidihamza.com/extension-publishing/chrome/oidc-setup/) in Google Cloud, then add this job to a workflow that runs when you push a release tag:
+1. **Check the extension.** It must already exist in the Developer Dashboard, with its listing filled out. See the [requirements](https://hamidihamza.com/extension-publishing/chrome/publish/#before-you-start).
+2. **Connect GitHub to Google Cloud.** Do the [OIDC setup](https://hamidihamza.com/extension-publishing/chrome/oidc-setup/) once, or use the [OAuth credentials you already have](https://hamidihamza.com/extension-publishing/chrome/refresh-token/).
+3. **Add the workflow.** Copy the [full workflow](https://hamidihamza.com/extension-publishing/chrome/publish/#with-workload-identity-federation-recommended) to `.github/workflows/publish.yml`. Add your build commands, and replace the publisher ID and item ID with yours from the Developer Dashboard. With OAuth credentials, use the publish step from that guide instead of the last two steps.
+4. **Release.** Raise `version` in `manifest.json`, commit, and push a tag such as `v1.2.3`. Approve the job if GitHub asks.
+
+To test first, add `dry-run: true` to the last step. A [dry run](https://hamidihamza.com/extension-publishing/chrome/publish/#trying-it-first) checks the package and that the token can read the item, and uploads nothing.
+
+The publish job in that workflow:
 
 ```yaml
 publish:
@@ -49,8 +56,6 @@ publish:
         item-id: abcdefghijklmnopabcdefghijklmnop
         zip: extension.zip
 ```
-
-The ZIP comes from a separate `build` job: copy the [full workflow](https://hamidihamza.com/extension-publishing/chrome/publish/#with-workload-identity-federation-recommended). For a first run that uploads nothing, add `dry-run: true` to the last step.
 
 ## Inputs
 
@@ -110,7 +115,8 @@ The same pages are in this repository under [docs/](docs/README.md).
 
 ## Related actions
 
-Publish to [Firefox](https://github.com/hamzahamidi/publish-to-firefox-add-ons), [Edge](https://github.com/hamzahamidi/publish-to-edge-add-ons) or [all three stores in one step](https://github.com/hamzahamidi/publish-to-extension-stores).
+- **One job per store:** use this action with the [Firefox](https://github.com/hamzahamidi/publish-to-firefox-add-ons) and [Edge](https://github.com/hamzahamidi/publish-to-edge-add-ons) actions. Each job holds only its own store's credentials, and you can retry one store alone.
+- **One step for two or three stores:** use [Publish to Extension Stores](https://github.com/hamzahamidi/publish-to-extension-stores). The workflow is shorter, but one job holds every credential.
 
 ## Development
 
