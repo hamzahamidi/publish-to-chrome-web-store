@@ -7,6 +7,10 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      DOCS_SITE_TOKEN:
+        required: true
 
 permissions: {}
 

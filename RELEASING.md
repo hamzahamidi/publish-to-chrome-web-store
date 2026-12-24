@@ -32,6 +32,13 @@ a change the bot does not detect, use its documented
 This workflow is intended for stable releases. Prereleases need a reviewed
 workflow configuration change first.
 
+The [Marketplace page](https://github.com/marketplace/actions/publish-to-chrome-web-store)
+shows the README of the latest release, so a README change reaches it only with a
+release.
+
+A release made with `GITHUB_TOKEN` does not start other workflows. The CI workflow
+therefore starts the docs site build itself after Release Please publishes.
+
 ## Security and retries
 
 The default token permission is read-only. Only the release job gets repository
