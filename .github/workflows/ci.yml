@@ -123,6 +123,8 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         id: release
@@ -151,3 +153,12 @@ jobs:
           fi
           export TAG
           node scripts/move-major-tag.ts
+
+  docs-site:
+    name: Docs site
+    needs: release
+    if: needs.release.outputs.release_created == 'true'
+    permissions: {}
+    uses: ./.github/workflows/publish-docs.yml
+    secrets:
+      DOCS_SITE_TOKEN: ${{ secrets.DOCS_SITE_TOKEN }}
