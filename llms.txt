@@ -31,7 +31,7 @@ Minimal usage after the one-time setup in docs/oidc-setup.md:
 
 ## Docs
 
-- [README](https://github.com/hamzahamidi/publish-to-chrome-web-store/blob/main/README.md): quick start, inputs, outputs and a summary of every topic
+- [README](https://github.com/hamzahamidi/publish-to-chrome-web-store/blob/main/README.md): quick start, inputs and outputs
 - [Publish to the Chrome Web Store](https://github.com/hamzahamidi/publish-to-chrome-web-store/blob/main/docs/publish.md): What the item needs first, the full build and publish workflow with a 30-minute token, and a dry run.
 - [Setting up Workload Identity Federation](https://github.com/hamzahamidi/publish-to-chrome-web-store/blob/main/docs/oidc-setup.md): The one-time Google Cloud and GitHub setup that lets a release tag publish without a stored credential.
 - [Verified CRX Uploads](https://github.com/hamzahamidi/publish-to-chrome-web-store/blob/main/docs/verified-crx.md): Sign the package with your own RSA key in a separate job, so a leaked store token alone cannot publish.

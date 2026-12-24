@@ -79,3 +79,11 @@ The status request also accepts a read-only token, so a dry run proves that the 
 ## Other stores
 
 This action publishes to the Chrome Web Store only, which also serves Brave, Opera and Vivaldi. Firefox Add-ons and Microsoft Edge Add-ons have their own APIs and credentials. [Publish to Firefox Add-ons](https://github.com/marketplace/actions/publish-to-firefox-add-ons) and [Publish to Edge Add-ons](https://github.com/marketplace/actions/publish-to-edge-add-ons) are built the same way: TypeScript run directly, no runtime dependencies, safe re-runs. For credential isolation, run each in its own job, with its own environment holding only that store's secret. [Publish to Extension Stores](https://github.com/marketplace/actions/publish-to-extension-stores) runs all three in one job when a shorter workflow matters more than keeping store credentials apart.
+
+## Moving off API v1.1
+
+Follow the [API v2 migration guide](https://hamidihamza.com/notes/migrate-chrome-web-store-api-v2-github-actions/). You can keep your existing OAuth credentials for the migration. See [Google's deprecation schedule](https://developer.chrome.com/docs/webstore/api/migration#deprecation_timeline).
+
+## A real release
+
+See the [Yoke workflow](https://github.com/hamzahamidi/yoke/blob/d01ee933811ef13496232e015fd4f9174a577f07/.github/workflows/publish-npm.yml) and its [Chrome Web Store job](https://github.com/hamzahamidi/yoke/actions/runs/49445134319/job/152209536627).
