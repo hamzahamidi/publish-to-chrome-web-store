@@ -14,7 +14,7 @@ Every request the action makes, what it never does, the code it runs and how it 
 | When `deploy-percentage` raises a published version, with a ZIP or CRX of that version or with `rollout-only`, unless a dry run | `POST https://chromewebstore.googleapis.com/v2/publishers/{publisher-id}/items/{item-id}:setPublishedDeployPercentage` with `{"deployPercentage": ...}` |
 | After submitting | `GET ...:fetchStatus` once, to confirm which version is in review |
 
-The hosts are fixed in the code. There is no input to change them, redirects are refused rather than followed, and the test settings described under [Development](../README.md#development) only accept loopback addresses. `publisher-id` and `item-id` are validated before they are placed in a URL.
+The hosts are fixed in the code. There is no input to change them, redirects are refused rather than followed, and the test settings described under [Development](../CONTRIBUTING.md#development) only accept loopback addresses. `publisher-id` and `item-id` are validated before they are placed in a URL.
 
 ## What it does not do
 
