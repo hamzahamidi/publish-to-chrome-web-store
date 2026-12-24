@@ -1,0 +1,30 @@
+name: Publish docs
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start-site-build:
+    name: Start the docs site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the site workflow
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_SITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The DOCS_SITE_TOKEN secret is missing. Setup: https://github.com/hamzahamidi/extension-publishing#trigger-token"
+            exit 1
+          fi
+          if ! gh workflow run site.yml --repo hamzahamidi/extension-publishing --ref main; then
+            echo "::error::The docs site build did not start. Check the DOCS_SITE_TOKEN secret: https://github.com/hamzahamidi/extension-publishing#trigger-token"
+            exit 1
+          fi
