@@ -2,6 +2,10 @@
 
 The one-time Google Cloud and GitHub setup that lets a release tag publish without a stored credential.
 
+1. **Workload Identity Federation** lets an authorized GitHub Actions job exchange its GitHub OIDC token for a short-lived Google access token for the service account. The `auth` step uses `CWS_WIF_PROVIDER` to find the provider and `CWS_SERVICE_ACCOUNT` for the service account email.
+2. **The service account** gets access to manage the publisher’s items when you link its email on the **Account** page of the Chrome Web Store Developer Dashboard (step 6).
+3. **The publisher ID** identifies the Chrome Web Store publisher. Copy it from that same **Account** page into `publisher-id` in the [publish workflow](publish.md#with-workload-identity-federation-recommended). Use the extension’s own ID for `item-id` to select which extension to update.
+
 You need the Google account that owns the Chrome Web Store publisher. The `gcloud` commands run in [Cloud Shell](https://shell.cloud.google.com) or anywhere `gcloud` is signed in. The `gh` commands need the [GitHub CLI](https://cli.github.com) signed in to an account with admin access to the repository. The resources below were created on a project with no billing account.
 
 **1. Find the numeric IDs of your repository and its owner.** Numeric IDs keep working when the repository is renamed, and a different repository created later under the same name cannot use them.
