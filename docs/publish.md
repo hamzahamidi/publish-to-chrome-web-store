@@ -70,6 +70,8 @@ When moving an existing release workflow from a refresh token to Workload Identi
 
 The one-time Google Cloud setup is described in [Setting up Workload Identity Federation](oidc-setup.md). With the provider it creates, every run must come from a tag. A run from a branch fails in the `google-github-actions/auth` step, before this action starts, with "The given credential is rejected by the attribute condition".
 
+[Stasher’s release workflow](https://github.com/taichikuji/Stasher/blob/f04d7e0321c673eae245a1f112a04bdbaf63540e/.github/workflows/release.yml#L47-L69) shows how a tagged release obtains a short-lived access token and passes it to the action.
+
 ## Trying it first
 
 Add `dry-run: true` to the publish step of any setup in these guides (the `sign` action has no such input). The run reads the ZIP, or the ZIP inside the CRX, obtains the token, fetches the item status and prints what a real run would do. It sends nothing to the store except that status request. To start a dry run by hand, give the workflow a `workflow_dispatch` trigger and pick a tag under "Use workflow from".
